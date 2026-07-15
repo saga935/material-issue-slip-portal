@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Material Issue Slip Portal | Colgate-Palmolive, Sricity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.6.0/confetti.browser.min.js"></script>
+<style>
+:root{
+  --red:#E2231A; --red-dark:#B71C13; --navy:#0B3D91; --navy-dark:#082a66; --sky:#2B6FE0;
+  --success:#16A34A; --amber:#D97706;
+  --glass:rgba(255,255,255,0.68); --glass-strong:rgba(255,255,255,0.86); --glass-border:rgba(255,255,255,0.45);
+  --text-main:#0f1b33; --text-sub:#5b6b8c;
+  --bg-grad: radial-gradient(1200px 800px at 8% -10%, rgba(226,35,26,0.16), transparent 60%),
+             radial-gradient(1200px 900px at 105% 0%, rgba(11,61,145,0.20), transparent 55%),
+             linear-gradient(160deg,#eef2fb 0%, #f4eef0 45%, #eef2fb 100%);
+  --shadow-sm: 0 2px 8px rgba(15,27,51,0.06); --shadow-md: 0 10px 30px rgba(15,27,51,0.10); --shadow-lg: 0 24px 60px rgba(15,27,51,0.18);
+  --radius: 18px;
+}
+body.dark{
+  --glass:rgba(20,26,45,0.62); --glass-strong:rgba(24,30,52,0.88); --glass-border:rgba(255,255,255,0.10);
+  --text-main:#eef2fb; --text-sub:#a4b0cc;
+  --bg-grad: radial-gradient(1200px 800px at 8% -10%, rgba(226,35,26,0.22), transparent 60%),
+             radial-gradient(1200px 900px at 105% 0%, rgba(43,111,224,0.28), transparent 55%),
+             linear-gradient(160deg,#0a0f1e 0%, #10142a 50%, #0a0f1e 100%);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.25); --shadow-md: 0 10px 30px rgba(0,0,0,0.35); --shadow-lg: 0 24px 60px rgba(0,0,0,0.5);
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{font-family:'Inter',sans-serif; background:var(--bg-grad); color:var(--text-main); min-height:100vh; overflow-x:hidden;}
+h1,h2,h3,.brand,.slip-title{font-family:'Poppins',sans-serif;}
+.mono{font-family:'JetBrains Mono',monospace;}
+
+#loader{position:fixed; inset:0; z-index:9999; background:linear-gradient(135deg,var(--navy) 0%, var(--navy-dark) 55%, var(--red-dark) 130%); display:flex; flex-direction:column; align-items:center; justify-content:center; transition:opacity .6s ease, visibility .6s ease;}
+#loader.hide{opacity:0; visibility:hidden;}
+.logo-ring{width:96px;height:96px;border-radius:50%; border:4px solid rgba(255,255,255,0.15); border-top-color:var(--red); border-right-color:#fff; animation:spin 1s linear infinite; position:relative;}
+.logo-ring::after{content:'CP'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Poppins'; font-weight:800; color:#fff; font-size:22px; animation:pulse 1.4s ease-in-out infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.55;}}
+.loader-text{color:#fff; margin-top:24px; font-family:'Poppins'; font-weight:600; letter-spacing:2px; font-size:13px; text-transform:uppercase; opacity:.85; text-align:center;}
+.loader-bar{width:220px; height:4px; background:rgba(255,255,255,0.18); border-radius:4px; margin-top:16px; overflow:hidden;}
+.loader-bar span{display:block; height:100%; width:40%; background:linear-gradient(90deg,var(--red),#fff); border-radius:4px; animation:load 1.1s ease-in-out infinite;}
+@keyframes load{0%{margin-left:-40%;}100%{margin-left:100%;}}
+
+#app{display:flex; min-height:100vh; opacity:0; transition:opacity .5s ease;}
+#app.show{opacity:1;}
+.sidebar{width:250px; flex-shrink:0; padding:22px 16px; display:flex; flex-direction:column; background:var(--glass-strong); backdrop-filter:blur(20px); border-right:1px solid var(--glass-border); position:sticky; top:0; height:100vh; z-index:50; transition:transform .3s ease;}
+.brand{display:flex; align-items:center; gap:10px; padding:6px 10px 26px;}
+.brand .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--red),var(--navy)); display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px; box-shadow:var(--shadow-sm);}
+.brand .txt{line-height:1.1;}
+.brand .txt b{font-size:13.5px; display:block;}
+.brand .txt span{font-size:9.5px; color:var(--text-sub); letter-spacing:.8px;}
+.nav-item{display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:12px; color:var(--text-sub); font-size:13.5px; font-weight:600; cursor:pointer; margin-bottom:4px; transition:.2s;}
+.nav-item i{width:18px; text-align:center; font-size:15px;}
+.nav-item:hover{background:rgba(120,140,180,0.12); color:var(--text-main);}
+.nav-item.active{background:linear-gradient(120deg,var(--red),var(--navy)); color:#fff; box-shadow:0 8px 18px rgba(226,35,26,0.25);}
+.nav-section-label{font-size:10px; text-transform:uppercase; letter-spacing:1.4px; color:var(--text-sub); opacity:.7; margin:18px 0 8px 14px;}
+.sidebar-foot{margin-top:auto; padding:14px; border-radius:14px; background:rgba(120,140,180,0.1); font-size:11px; color:var(--text-sub); text-align:center; line-height:1.5;}
+.wh-toggle{display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-radius:12px; background:rgba(120,140,180,0.1); margin-bottom:10px;}
+.wh-toggle span{font-size:11.5px; font-weight:700;}
+.switch{position:relative; width:40px; height:22px; flex-shrink:0;}
+.switch input{opacity:0; width:0; height:0;}
+.slider{position:absolute; cursor:pointer; inset:0; background:rgba(120,140,180,0.35); border-radius:22px; transition:.3s;}
+.slider::before{content:''; position:absolute; height:16px; width:16px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:.3s;}
+input:checked + .slider{background:var(--success);}
+input:checked + .slider::before{transform:translateX(18px);}
+
+.main{flex:1; min-width:0; display:flex; flex-direction:column;}
+.topbar{display:flex; align-items:center; justify-content:space-between; padding:14px 28px; background:var(--glass); backdrop-filter:blur(18px); border-bottom:1px solid var(--glass-border); position:sticky; top:0; z-index:40;}
+.search-box{display:flex; align-items:center; gap:10px; background:rgba(255,255,255,0.5); border:1px solid var(--glass-border); padding:9px 14px; border-radius:12px; width:320px; max-width:40vw;}
+body.dark .search-box{background:rgba(255,255,255,0.06);}
+.search-box input{border:none; background:transparent; outline:none; color:var(--text-main); font-size:13px; width:100%;}
+.search-box i{color:var(--text-sub);}
+.top-right{display:flex; align-items:center; gap:14px;}
+.clock{font-family:'JetBrains Mono'; font-size:12.5px; font-weight:600; color:var(--navy); background:rgba(43,111,224,0.1); padding:8px 14px; border-radius:10px;}
+body.dark .clock{color:#9db6ff;}
+.icon-btn{width:40px;height:40px;border-radius:12px; display:flex; align-items:center; justify-content:center; background:rgba(120,140,180,0.12); color:var(--text-sub); cursor:pointer; position:relative; transition:.2s; border:none;}
+.icon-btn:hover{background:rgba(120,140,180,0.22); color:var(--text-main); transform:translateY(-2px);}
+.badge-dot{position:absolute; top:6px; right:7px; width:8px;height:8px;border-radius:50%; background:var(--red); box-shadow:0 0 0 2px var(--glass-strong); animation:pulse 1.6s infinite;}
+.sync-pill{display:flex; align-items:center; gap:6px; font-size:10.5px; font-weight:700; color:var(--success); background:rgba(22,163,74,0.12); padding:6px 12px; border-radius:20px; cursor:default;}
+.sync-pill.syncing{color:var(--amber); background:rgba(217,119,6,0.12);}
+.sync-pill.demo{color:var(--text-sub); background:rgba(120,140,180,0.14);}
+.sync-pill i{font-size:9px;}
+
+.notif-panel{position:absolute; top:56px; right:28px; width:320px; background:var(--glass-strong); backdrop-filter:blur(20px); border:1px solid var(--glass-border); border-radius:16px; box-shadow:var(--shadow-lg); padding:10px; z-index:200; opacity:0; visibility:hidden; transform:translateY(-8px); transition:.25s;}
+.notif-panel.show{opacity:1; visibility:visible; transform:none;}
+.notif-item{display:flex; gap:10px; padding:10px; border-radius:10px; transition:.2s;}
+.notif-item:hover{background:rgba(120,140,180,0.12);}
+.notif-item .ni-ico{width:32px;height:32px;border-radius:9px;background:rgba(22,163,74,0.15); color:var(--success); display:flex;align-items:center;justify-content:center; flex-shrink:0;}
+.notif-item .ni-t{font-size:12px; font-weight:600;}
+.notif-item .ni-s{font-size:10.5px; color:var(--text-sub);}
+
+#mode-banner{margin:0 28px; margin-top:14px; padding:10px 16px; border-radius:12px; font-size:12px; font-weight:600; display:flex; align-items:center; gap:8px;}
+#mode-banner.demo{background:rgba(217,119,6,0.12); color:var(--amber);}
+#mode-banner.live{background:rgba(22,163,74,0.12); color:var(--success);}
+
+.content{padding:20px 28px 60px; flex:1;}
+.view{display:none; animation:viewIn .45s ease;}
+.view.active{display:block;}
+@keyframes viewIn{from{opacity:0; transform:translateY(14px);}to{opacity:1; transform:none;}}
+.page-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; flex-wrap:wrap; gap:12px;}
+.page-head h2{font-size:21px; font-weight:700;}
+.page-head p{font-size:12.5px; color:var(--text-sub); margin-top:2px;}
+
+.stat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:16px; margin-bottom:22px;}
+.stat-card{background:var(--glass); backdrop-filter:blur(18px); border:1px solid var(--glass-border); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow-sm); transition:.3s cubic-bezier(.2,.8,.2,1); animation:slideUp .5s ease backwards;}
+.stat-card:hover{transform:translateY(-5px); box-shadow:var(--shadow-md); border-color:rgba(226,35,26,0.35);}
+@keyframes slideUp{from{opacity:0; transform:translateY(18px);}to{opacity:1; transform:none;}}
+.stat-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+.stat-ico{width:38px;height:38px;border-radius:11px; display:flex;align-items:center;justify-content:center; font-size:15px;}
+.stat-val{font-size:26px; font-weight:800; font-family:'Poppins'; line-height:1;}
+.stat-lbl{font-size:11.5px; color:var(--text-sub); margin-top:6px; font-weight:600;}
+.stat-trend{font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:20px;}
+.up{color:var(--success); background:rgba(22,163,74,0.12);}
+.warn{color:var(--amber); background:rgba(217,119,6,0.12);}
+
+.grid-2{display:grid; grid-template-columns:1.4fr 1fr; gap:16px; margin-bottom:22px;}
+@media(max-width:980px){.grid-2{grid-template-columns:1fr;}}
+.panel{background:var(--glass); backdrop-filter:blur(18px); border:1px solid var(--glass-border); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow-sm);}
+.panel-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+.panel-head h3{font-size:14.5px; font-weight:700;}
+.panel-head span{font-size:11px; color:var(--text-sub);}
+.chart-wrap{height:260px; position:relative;}
+
+.slip-shell{display:grid; grid-template-columns:1.3fr .9fr; gap:20px;}
+@media(max-width:980px){.slip-shell{grid-template-columns:1fr;}}
+.slip-card{background:var(--glass-strong); backdrop-filter:blur(20px); border:1px solid var(--glass-border); border-radius:20px; box-shadow:var(--shadow-md); overflow:hidden;}
+.slip-header{background:linear-gradient(120deg,var(--red),var(--navy)); padding:20px 24px; color:#fff; display:flex; align-items:center; justify-content:space-between; position:relative;}
+.slip-header::after{content:''; position:absolute; left:0; right:0; bottom:-9px; height:18px; background:radial-gradient(circle,transparent 9px, var(--glass-strong) 10px) repeat-x; background-size:22px 18px;}
+.slip-title{font-size:16px; font-weight:700;}
+.slip-sub{font-size:10.5px; opacity:.85; margin-top:2px;}
+.slip-id{font-family:'JetBrains Mono'; font-size:13px; font-weight:700; background:rgba(255,255,255,0.18); padding:6px 12px; border-radius:9px;}
+.slip-body{padding:26px 24px 22px;}
+.form-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr;}}
+.form-grid .full{grid-column:1/-1;}
+.autocomplete{position:relative;}
+.ac-list{position:absolute; top:calc(100% + 6px); left:0; right:0; background:var(--glass-strong); backdrop-filter:blur(18px); border:1px solid var(--glass-border); border-radius:12px; box-shadow:var(--shadow-md); max-height:200px; overflow-y:auto; z-index:30; display:none;}
+.ac-list.show{display:block; animation:cardIn .2s ease;}
+.ac-opt{padding:10px 14px; font-size:13px; cursor:pointer; display:flex; justify-content:space-between; border-bottom:1px solid rgba(120,140,180,0.1);}
+.ac-opt:last-child{border:none;}
+.ac-opt:hover{background:rgba(43,111,224,0.12);}
+@keyframes cardIn{from{opacity:0; transform:translateY(-6px);}to{opacity:1; transform:none;}}
+.readonly-field{background:rgba(120,140,180,0.1) !important; color:var(--text-sub) !important;}
+.err-msg{font-size:11px; color:var(--red); margin-top:5px; display:none; font-weight:600;}
+.field.error input, .field.error select{border-color:var(--red); box-shadow:0 0 0 3px rgba(226,35,26,0.14);}
+.field.error .err-msg{display:block;}
+.field{margin-bottom:0;}
+.field label{font-size:12px; font-weight:600; color:var(--text-sub); display:block; margin-bottom:6px;}
+.field .input-wrap{position:relative;}
+.field input, .field select{width:100%; padding:12px 14px 12px 40px; border-radius:12px; border:1px solid var(--glass-border); background:rgba(255,255,255,0.5); color:var(--text-main); font-size:14px; outline:none; transition:.2s;}
+body.dark .field input, body.dark .field select{background:rgba(255,255,255,0.06);}
+.field input:focus{border-color:var(--sky); box-shadow:0 0 0 3px rgba(43,111,224,0.18);}
+.field i{position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--text-sub); font-size:14px;}
+.priority-toggle{display:flex; gap:8px;}
+.pri-opt{flex:1; text-align:center; padding:11px 6px; border-radius:12px; border:1.5px solid var(--glass-border); font-size:12.5px; font-weight:700; cursor:pointer; transition:.2s; color:var(--text-sub);}
+.pri-opt.urgent.active{background:rgba(226,35,26,0.14); border-color:var(--red); color:var(--red);}
+.pri-opt.normal.active{background:rgba(22,163,74,0.14); border-color:var(--success); color:var(--success);}
+.form-actions{display:flex; gap:12px; margin-top:22px;}
+.btn{border:none; cursor:pointer; font-family:'Inter'; font-weight:600; border-radius:12px; position:relative; overflow:hidden; transition:transform .15s ease, box-shadow .25s ease, filter .2s;}
+.btn:active{transform:scale(.97);}
+.btn-primary{padding:13px; color:#fff; font-size:14.5px; background:linear-gradient(120deg,var(--red) 0%, var(--red-dark) 50%, var(--navy) 150%); background-size:220% 220%; box-shadow:0 10px 24px rgba(226,35,26,0.28); animation:gradShift 5s ease infinite;}
+.btn-primary:hover{filter:brightness(1.07); box-shadow:0 14px 30px rgba(226,35,26,0.38);}
+@keyframes gradShift{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+.ripple{position:absolute; border-radius:50%; background:rgba(255,255,255,0.55); transform:scale(0); animation:rippleAnim .6s ease-out;}
+@keyframes rippleAnim{to{transform:scale(3.2); opacity:0;}}
+.btn-ghost{padding:13px 22px; background:rgba(120,140,180,0.14); color:var(--text-main); font-size:13.5px;}
+.btn-ghost:hover{background:rgba(120,140,180,0.24);}
+.btn-submit{padding:13px 26px; flex:1;}
+
+.qr-panel{background:var(--glass); backdrop-filter:blur(18px); border:1px solid var(--glass-border); border-radius:20px; padding:22px; text-align:center; box-shadow:var(--shadow-sm); height:fit-content;}
+#qrcode{display:flex; justify-content:center; margin:14px 0;}
+#qrcode img, #qrcode canvas{border-radius:12px; border:6px solid #fff; box-shadow:var(--shadow-sm);}
+.qr-hint{font-size:11.5px; color:var(--text-sub); line-height:1.5;}
+
+.table-wrap{overflow-x:auto; border-radius:16px;}
+table{width:100%; border-collapse:collapse; font-size:12.5px;}
+thead th{text-align:left; padding:11px 12px; background:rgba(120,140,180,0.12); font-weight:700; color:var(--text-sub); font-size:10.5px; text-transform:uppercase; letter-spacing:.5px; white-space:nowrap;}
+thead tr.grp th{text-align:center; background:rgba(226,35,26,0.14); color:var(--red-dark); font-size:10px;}
+tbody td{padding:10px 12px; border-bottom:1px solid rgba(120,140,180,0.12); white-space:nowrap;}
+tbody tr{transition:.2s;}
+tbody tr:hover{background:rgba(43,111,224,0.06);}
+.status-pill{padding:4px 11px; border-radius:20px; font-size:10.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px;}
+.status-pending{background:rgba(217,119,6,0.14); color:var(--amber);}
+.status-issued{background:rgba(22,163,74,0.14); color:var(--success);}
+.status-batch-restricted{background:rgba(226,35,26,0.14); color:var(--red);}
+.status-stock-not-available{background:rgba(91,107,140,0.18); color:var(--text-sub);}
+.pri-tag{font-weight:700; font-size:10.5px;}
+.pri-tag.urg{color:var(--red);}
+.pri-tag.norm{color:var(--text-sub);}
+.row-actions{display:flex; gap:6px;}
+.mini-btn{width:28px;height:28px;border-radius:8px; border:none; background:rgba(120,140,180,0.14); color:var(--text-sub); cursor:pointer; transition:.2s;}
+.mini-btn:hover{background:var(--navy); color:#fff; transform:translateY(-2px);}
+.mini-input, .mini-select{width:90px; padding:6px 8px; font-size:11.5px; border-radius:8px; border:1px solid var(--glass-border); background:rgba(255,255,255,0.6); color:var(--text-main);}
+body.dark .mini-input, body.dark .mini-select{background:rgba(255,255,255,0.08);}
+.readonly-cell{color:var(--text-sub); font-size:11.5px;}
+
+.toolbar{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; align-items:center;}
+.toolbar select, .toolbar input[type=date]{padding:9px 12px; border-radius:10px; border:1px solid var(--glass-border); background:rgba(255,255,255,0.5); font-size:12.5px; color:var(--text-main);}
+body.dark .toolbar select, body.dark .toolbar input{background:rgba(255,255,255,0.06);}
+.btn-outline{padding:9px 16px; background:transparent; border:1.5px solid var(--navy); color:var(--navy); font-size:12.5px; display:inline-flex; align-items:center; gap:7px;}
+body.dark .btn-outline{border-color:#9db6ff; color:#9db6ff;}
+.btn-outline:hover{background:var(--navy); color:#fff;}
+.btn-solid-green{padding:9px 16px; background:var(--success); color:#fff; font-size:12.5px; display:inline-flex; align-items:center; gap:7px;}
+.btn-solid-green:hover{filter:brightness(1.08);}
+.btn-solid-red{padding:9px 16px; background:var(--red); color:#fff; font-size:12.5px; display:inline-flex; align-items:center; gap:7px;}
+.btn-solid-red:hover{filter:brightness(1.08);}
+
+#toast-wrap{position:fixed; top:20px; right:20px; z-index:99999; display:flex; flex-direction:column; gap:10px;}
+.toast{min-width:280px; max-width:340px; background:var(--glass-strong); backdrop-filter:blur(20px); border:1px solid var(--glass-border); border-left:4px solid var(--success); border-radius:14px; padding:14px 16px; box-shadow:var(--shadow-lg); display:flex; gap:12px; align-items:flex-start; animation:toastIn .4s cubic-bezier(.2,.9,.3,1.2), toastOut .4s ease 3.6s forwards;}
+.toast.err{border-left-color:var(--red);}
+@keyframes toastIn{from{opacity:0; transform:translateX(60px);}to{opacity:1; transform:none;}}
+@keyframes toastOut{to{opacity:0; transform:translateX(60px); height:0; padding:0; margin:0; overflow:hidden;}}
+.toast i{font-size:18px; color:var(--success); margin-top:1px;}
+.toast.err i{color:var(--red);}
+.toast b{font-size:12.5px; display:block;}
+.toast span{font-size:11px; color:var(--text-sub);}
+
+#success-overlay{position:fixed; inset:0; background:rgba(10,15,30,0.55); backdrop-filter:blur(4px); z-index:9998; display:none; align-items:center; justify-content:center;}
+#success-overlay.show{display:flex; animation:fadeBg .3s ease;}
+@keyframes fadeBg{from{opacity:0;}to{opacity:1;}}
+.success-box{background:var(--glass-strong); backdrop-filter:blur(24px); border:1px solid var(--glass-border); border-radius:24px; padding:40px 36px; text-align:center; width:320px; box-shadow:var(--shadow-lg); animation:cardIn .4s cubic-bezier(.2,.8,.2,1);}
+.success-circle{width:76px;height:76px;border-radius:50%; background:rgba(22,163,74,0.14); display:flex; align-items:center; justify-content:center; margin:0 auto 18px; animation:popIn .5s cubic-bezier(.2,.9,.3,1.4);}
+@keyframes popIn{from{transform:scale(0);}to{transform:scale(1);}}
+.success-circle i{font-size:32px; color:var(--success); animation:checkPop .4s ease .2s backwards;}
+@keyframes checkPop{from{opacity:0; transform:scale(.5);}to{opacity:1; transform:scale(1);}}
+#success-box{}
+#pw-overlay{position:fixed; inset:0; background:rgba(10,15,30,0.55); backdrop-filter:blur(4px); z-index:9998; display:none; align-items:center; justify-content:center;}
+#pw-overlay.show{display:flex; animation:fadeBg .3s ease;}
+.success-box h3{font-size:17px; margin-bottom:6px;}
+.success-box p{font-size:12.5px; color:var(--text-sub); margin-bottom:20px;}
+
+#scan-overlay{position:fixed; inset:0; background:rgba(10,15,30,0.55); backdrop-filter:blur(4px); z-index:9998; display:none; align-items:center; justify-content:center;}
+#scan-overlay.show{display:flex; animation:fadeBg .3s ease;}
+.scan-box{background:var(--glass-strong); backdrop-filter:blur(24px); border:1px solid var(--glass-border); border-radius:24px; padding:26px 26px 22px; text-align:center; width:360px; max-width:92vw; box-shadow:var(--shadow-lg); animation:cardIn .4s cubic-bezier(.2,.8,.2,1);}
+.scan-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+.scan-head h3{font-size:16px;}
+#qr-reader{width:100%; border-radius:14px; overflow:hidden; background:#000; min-height:240px;}
+#qr-reader video{border-radius:14px;}
+.scan-hint{font-size:11.5px; color:var(--text-sub); line-height:1.5; margin-top:12px;}
+.scan-status{font-size:12px; font-weight:600; margin-top:10px; min-height:16px; color:var(--sky);}
+
+.menu-toggle{display:none;}
+@media(max-width:880px){
+  .sidebar{position:fixed; left:0; top:0; transform:translateX(-100%); z-index:500; box-shadow:var(--shadow-lg); height:100vh;}
+  .sidebar.open{transform:none;}
+  .menu-toggle{display:flex;}
+  .search-box{display:none;}
+  .content{padding:18px 16px 60px;}
+  .clock{display:none;}
+}
+::-webkit-scrollbar{width:8px; height:8px;}
+::-webkit-scrollbar-thumb{background:rgba(120,140,180,0.35); border-radius:8px;}
+@media print{
+  body *{visibility:hidden;}
+  #print-slip, #print-slip *{visibility:visible;}
+  #print-slip{position:fixed; inset:0; padding:30px;}
+}
+#print-slip{display:none;}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="logo-ring"></div>
+  <div class="loader-text">Material Issue Slip Portal<br><span style="opacity:.6; font-weight:500; letter-spacing:1px;">Colgate-Palmolive · Sricity</span></div>
+  <div class="loader-bar"><span></span></div>
+</div>
+
+<div id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="mark">CP</div><div class="txt"><b>Issue Slip Portal</b><span>COLGATE-PALMOLIVE, SRICITY</span></div></div>
+    <div class="nav-section-label">Main</div>
+    <div class="nav-item active" data-view="dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</div>
+    <div class="nav-item" data-view="neworder"><i class="fa-solid fa-file-circle-plus"></i> New Request (Shopfloor)</div>
+    <div class="nav-item" data-view="orders"><i class="fa-solid fa-warehouse"></i> Warehouse Register</div>
+    <div class="nav-section-label">Reports</div>
+    <div class="nav-item" data-view="reports"><i class="fa-solid fa-chart-simple"></i> Reports & Export</div>
+    <div class="nav-section-label">Access</div>
+    <div class="wh-toggle">
+      <span><i class="fa-solid fa-lock" style="font-size:9.5px; margin-right:4px; color:var(--text-sub);"></i>Warehouse Edit Mode</span>
+      <label class="switch"><input type="checkbox" id="wh-mode-toggle" onchange="onWhToggle(this)"><span class="slider"></span></label>
+    </div>
+    <div class="sidebar-foot"><i class="fa-solid fa-cloud" style="color:var(--success);"></i> Synced with Google Sheet &middot; v1.2</div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <button class="icon-btn menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="fa-solid fa-bars"></i></button>
+        <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="global-search" placeholder="Search SL No, material, machine..." oninput="globalSearch(this.value)"></div>
+      </div>
+      <div class="top-right">
+        <div class="sync-pill" id="sync-pill"><i class="fa-solid fa-circle"></i> Connecting</div>
+        <div class="clock" id="live-clock">--:--:--</div>
+        <button class="icon-btn" onclick="toggleTheme()" id="theme-btn"><i class="fa-solid fa-moon"></i></button>
+        <button class="icon-btn" onclick="toggleNotif()"><i class="fa-solid fa-bell"></i><span class="badge-dot"></span></button>
+      </div>
+      <div class="notif-panel" id="notif-panel">
+        <div style="font-size:12.5px; font-weight:700; padding:8px 10px;">Recent Activity</div>
+        <div id="notif-list"></div>
+      </div>
+    </div>
+
+    <div id="mode-banner"></div>
+
+    <div class="content">
+
+      <div class="view active" id="view-dashboard">
+        <div class="page-head">
+          <div><h2>Plant Dashboard</h2><p>Live overview of material issue requests — Sricity plant</p></div>
+          <button class="btn btn-primary" style="width:auto; padding:11px 20px; display:flex; align-items:center; gap:8px;" onclick="switchView('neworder')"><i class="fa-solid fa-plus"></i> New Request</button>
+        </div>
+        <div class="stat-grid" id="stat-grid"></div>
+        <div class="grid-2">
+          <div class="panel"><div class="panel-head"><h3>Requests — Last 7 Days</h3><span>Live</span></div><div class="chart-wrap"><canvas id="chartTrend"></canvas></div></div>
+          <div class="panel"><div class="panel-head"><h3>Priority Split</h3><span>All entries</span></div><div class="chart-wrap"><canvas id="chartShift"></canvas></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="panel"><div class="panel-head"><h3>Machine-Wise Requests</h3><span>All time</span></div><div class="chart-wrap"><canvas id="chartMachine"></canvas></div></div>
+          <div class="panel"><div class="panel-head"><h3>Status</h3><span>Live</span></div><div class="chart-wrap"><canvas id="chartStatus"></canvas></div></div>
+        </div>
+      </div>
+
+      <div class="view" id="view-neworder">
+        <div class="page-head"><div><h2>New Material Request</h2><p>Shopfloor entry — SL No and date are generated automatically, straight into the Google Sheet</p></div></div>
+        <div class="slip-shell">
+          <div class="slip-card">
+            <div class="slip-header">
+              <div><div class="slip-title">Material Issue Slip</div><div class="slip-sub">Shopfloor Request Form</div></div>
+              <div class="slip-id mono" id="slno-preview">SL NO —</div>
+            </div>
+            <div class="slip-body">
+              <div class="form-grid">
+                <div class="field"><label>Date</label><input class="readonly-field" id="f-date" readonly></div>
+                <div class="field">
+                  <label>Requester Name <span style="color:var(--red)">*</span></label>
+                  <div class="input-wrap"><i class="fa-solid fa-user"></i><input id="f-requester" placeholder="Enter your name"></div>
+                  <div class="err-msg">Please enter the requester name.</div>
+                </div>
+
+                <div class="field autocomplete">
+                  <label>Machine Code <span style="color:var(--red)">*</span></label>
+                  <div class="input-wrap"><i class="fa-solid fa-industry"></i><input id="f-machine" placeholder="Search machine code..." autocomplete="off" oninput="filterMachines()" onfocus="filterMachines()"></div>
+                  <div class="ac-list" id="ac-machine"></div>
+                  <div class="err-msg">Please select a valid machine code.</div>
+                </div>
+
+                <div class="field">
+                  <label>Material Code <span style="color:var(--red)">*</span></label>
+                  <div class="input-wrap"><i class="fa-solid fa-barcode"></i><input id="f-material" class="mono" placeholder="e.g. MTL-2201"></div>
+                  <div class="err-msg">Please enter the material code.</div>
+                </div>
+
+                <div class="field full">
+                  <label>Description <span style="color:var(--red)">*</span></label>
+                  <div class="input-wrap"><i class="fa-solid fa-note-sticky"></i><input id="f-desc" placeholder="Material description"></div>
+                  <div class="err-msg">Please enter a description.</div>
+                </div>
+
+                <div class="field">
+                  <label>Qty / Pallets <span style="color:var(--red)">*</span></label>
+                  <div class="input-wrap"><i class="fa-solid fa-boxes-stacked"></i><input id="f-qty" type="number" min="1" placeholder="e.g. 12"></div>
+                  <div class="err-msg">Enter a valid quantity greater than 0.</div>
+                </div>
+
+                <div class="field">
+                  <label>Priority</label>
+                  <div class="priority-toggle">
+                    <div class="pri-opt urgent" id="pri-urgent" onclick="setPriority('URGENT')">Urgent</div>
+                    <div class="pri-opt normal active" id="pri-normal" onclick="setPriority('NON URGENT')">Non urgent</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn btn-ghost" onclick="resetForm()">Clear Form</button>
+                <button class="btn btn-primary btn-submit" onclick="submitOrder(event)"><i class="fa-solid fa-paper-plane"></i>&nbsp; Submit Request</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="qr-panel">
+            <div style="font-weight:700; font-size:13.5px;">Request QR Code</div>
+            <div id="qrcode"></div>
+            <div class="qr-hint">Scan at the warehouse counter to pull up this request's material, machine, qty and priority instantly.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-orders">
+        <div class="page-head"><div><h2>Warehouse Issue Register</h2><p>Turn on "Warehouse Edit Mode" in the sidebar to scan, enter HU No and mark issued — saves straight to the Google Sheet</p></div></div>
+        <div class="panel">
+          <div class="toolbar">
+            <select id="filt-status" onchange="renderOrders()"><option value="">All Status</option><option value="Pending">Pending</option><option value="BATCH RESTRICTED">Batch Restricted</option><option value="STOCK NOT AVAILABLE">Stock Not Available</option><option value="ISSUED">Issued</option></select>
+            <select id="filt-priority" onchange="renderOrders()"><option value="">All Priority</option><option value="URGENT">Urgent</option><option value="NON URGENT">Non urgent</option></select>
+            <select id="filt-machine" onchange="renderOrders()"><option value="">All Machines</option></select>
+            <input type="date" id="filt-date" onchange="renderOrders()">
+            <button class="btn-outline btn" onclick="clearFilters()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+            <div style="flex:1"></div>
+            <button class="btn-outline btn" onclick="loadEntries()"><i class="fa-solid fa-rotate"></i> Refresh Now</button>
+            <button class="btn-solid-green btn" onclick="exportExcel()"><i class="fa-solid fa-file-excel"></i> Export Excel</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr class="grp"><th colspan="8">Shopfloor</th><th colspan="4">Warehouse</th><th></th></tr>
+                <tr><th>SL No</th><th>Date</th><th>Requester</th><th>Machine</th><th>Material</th><th>Description</th><th>Priority</th><th>Qty</th><th>Scanning</th><th>HU No</th><th>Issued By</th><th>Status</th><th>Print</th></tr>
+              </thead>
+              <tbody id="orders-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-reports">
+        <div class="page-head"><div><h2>Reports & Export</h2><p>Download reports in Excel, matching the plant's original slip format</p></div></div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3 style="margin-bottom:14px; font-size:14.5px;">Quick Export</h3>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <button class="btn-solid-green btn" style="justify-content:center; padding:13px;" onclick="exportExcel()"><i class="fa-solid fa-file-excel"></i> Export All Requests (.xlsx)</button>
+              <button class="btn-outline btn" style="justify-content:center; padding:13px;" onclick="exportDailyReport()"><i class="fa-solid fa-calendar-day"></i> Download Today's Report</button>
+              <button class="btn-outline btn" style="justify-content:center; padding:13px;" onclick="exportWeeklyReport()"><i class="fa-solid fa-calendar-week"></i> Download Weekly Report</button>
+              <button class="btn-outline btn" style="justify-content:center; padding:13px;" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Current View</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h3 style="margin-bottom:14px; font-size:14.5px;">Report Summary</h3>
+            <div id="report-summary" style="font-size:13px; line-height:2;"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="toast-wrap"></div>
+
+<div id="success-overlay">
+  <div class="success-box">
+    <div class="success-circle"><i class="fa-solid fa-check"></i></div>
+    <h3>Request Submitted!</h3>
+    <p id="success-detail">Request saved successfully.</p>
+    <button class="btn btn-primary" onclick="closeSuccess()">Done</button>
+  </div>
+</div>
+
+<div id="pw-overlay">
+  <div class="success-box" style="width:300px;">
+    <div class="success-circle" style="background:rgba(43,111,224,0.14);"><i class="fa-solid fa-shield-halved" style="color:var(--sky);"></i></div>
+    <h3>Warehouse Access</h3>
+    <p style="margin-bottom:14px;">Enter the warehouse password to enable editing.</p>
+    <div class="field" style="text-align:left; margin-bottom:14px;">
+      <div class="input-wrap"><i class="fa-solid fa-key"></i>
+        <input type="password" id="wh-pw-input" placeholder="Password" style="padding-left:40px;" onkeydown="if(event.key==='Enter') checkWhPassword()">
+      </div>
+      <div class="err-msg" id="wh-pw-err" style="display:none;">Incorrect password. Try again.</div>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn btn-ghost" style="flex:1;" onclick="cancelWhPassword()">Cancel</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="checkWhPassword()">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<div id="scan-overlay">
+  <div class="scan-box">
+    <div class="scan-head">
+      <h3><i class="fa-solid fa-qrcode" style="color:var(--sky); margin-right:6px;"></i>Scan HU QR Code</h3>
+      <button class="icon-btn" onclick="closeScanModal(true)"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="qr-reader"></div>
+    <div class="scan-status" id="scan-status">Point the camera at the HU barcode / QR label...</div>
+    <div class="scan-hint">The HU No fills in automatically the moment a code is recognised, with a confirmation beep.</div>
+    <button class="btn btn-ghost" style="width:100%; margin-top:14px;" onclick="closeScanModal(true)">Cancel</button>
+  </div>
+</div>
+
+<div id="print-slip"></div>
+
+<script>
+/* =====================================================================
+   PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW (see AppsScript_Code.gs
+   for the code + deployment steps). Until you paste it, the portal runs
+   in local demo mode only.
+===================================================================== */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwuENLcI7IkNHhSVhTeRD5dDvus4zo_glrw5epHmHNL8EHG9kpqLR4lzuuKjHq5SzAd/exec";
+const USE_SHEETS = SCRIPT_URL.indexOf('http') === 0;
+const POLL_MS = 8000;
+// Change this to whatever password you want the warehouse team to use.
+const WAREHOUSE_PASSWORD = "warehouse123";
+
+const MACHINE_CODES = ['HOONGA-01','HOONGA-02','HOONGA-03','HOONGA-04','HOONGA-05','HOONGA-06','HOONGA-07','MSCM-01','MSCM-02','MSCM-03','MSCM-04','MSCM-05','MSCM-06','MSCM-07'];
+const STORAGE_KEY = 'cp-material-issue-entries';
+const FIELD_MAP = {
+  slno:'SL NO', date:'DATE', requester:'REQUESTER NAME', machine:'MACHINE CODE',
+  material:'MATERIAL CODE', desc:'DESCRIPTION', priority:'PRIORITY', qty:'QTY/PALLETS',
+  scanning:'SCANNING YES/NO', hu:'HU NO', issuedby:'ISSUED BY', status:'issue /not'
+};
+
+let entries = [];
+let selectedMachine = null;
+let currentPriority = 'NON URGENT';
+let pollTimer = null;
+
+window.addEventListener('DOMContentLoaded', async ()=>{
+  setTimeout(()=>document.getElementById('loader').classList.add('hide'), 1200);
+  setTimeout(()=>document.getElementById('app').classList.add('show'), 1300);
+  updateClock(); setInterval(updateClock, 1000);
+  document.querySelectorAll('.nav-item').forEach(n=>n.addEventListener('click', ()=>switchView(n.dataset.view)));
+  document.addEventListener('click', (e)=>{
+    if(!e.target.closest('.autocomplete')) document.querySelectorAll('.ac-list').forEach(l=>l.classList.remove('show'));
+    if(!e.target.closest('.notif-panel') && !e.target.closest('.icon-btn')) document.getElementById('notif-panel').classList.remove('show');
+  });
+  document.querySelectorAll('.btn').forEach(b=>b.addEventListener('click', rippleFx));
+  populateMachineFilter();
+  setBanner();
+  setSlNoPreview();
+  await loadEntries();
+  pollTimer = setInterval(loadEntries, POLL_MS);
+});
+
+function rippleFx(e){
+  const btn=e.currentTarget; const r=btn.getBoundingClientRect();
+  const circle=document.createElement('span'); circle.className='ripple';
+  const size=Math.max(r.width,r.height);
+  circle.style.width=circle.style.height=size+'px';
+  circle.style.left=(e.clientX-r.left-size/2)+'px'; circle.style.top=(e.clientY-r.top-size/2)+'px';
+  btn.appendChild(circle); setTimeout(()=>circle.remove(),650);
+}
+function updateClock(){ document.getElementById('live-clock').textContent = new Date().toLocaleTimeString('en-IN',{hour12:true}); }
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  document.querySelector('#theme-btn i').className = document.body.classList.contains('dark') ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+  renderDashboard();
+}
+function toggleNotif(){ document.getElementById('notif-panel').classList.toggle('show'); }
+
+/* ============== WAREHOUSE PASSWORD GATE ============== */
+let whUnlocked = false;
+function onWhToggle(cb){
+  if(cb.checked){
+    if(whUnlocked){ renderOrders(); return; }
+    cb.checked = false;
+    document.getElementById('wh-pw-input').value = '';
+    document.getElementById('wh-pw-err').style.display = 'none';
+    document.getElementById('pw-overlay').classList.add('show');
+    setTimeout(()=>document.getElementById('wh-pw-input').focus(), 200);
+  } else {
+    whUnlocked = false;
+    renderOrders();
+  }
+}
+function checkWhPassword(){
+  const val = document.getElementById('wh-pw-input').value;
+  if(val === WAREHOUSE_PASSWORD){
+    whUnlocked = true;
+    document.getElementById('wh-mode-toggle').checked = true;
+    document.getElementById('pw-overlay').classList.remove('show');
+    showToast('Warehouse editing unlocked', 'ok');
+    renderOrders();
+  } else {
+    document.getElementById('wh-pw-err').style.display = 'block';
+  }
+}
+function cancelWhPassword(){
+  document.getElementById('wh-mode-toggle').checked = false;
+  document.getElementById('pw-overlay').classList.remove('show');
+}
+function switchView(name){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.view===name));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.getElementById('sidebar').classList.remove('open');
+  if(name==='neworder') setSlNoPreview();
+  if(name==='dashboard') renderDashboard();
+  if(name==='reports') renderReportSummary();
+}
+function setBanner(){
+  const b = document.getElementById('mode-banner');
+  if(USE_SHEETS){
+    b.className='live';
+    b.innerHTML = '<i class="fa-solid fa-circle-check"></i> Connected to your Google Sheet — every submission and every scan/HU/issue update saves there automatically.';
+  } else {
+    b.className='demo';
+    b.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Demo mode — paste your Google Apps Script Web App URL into SCRIPT_URL near the top of this file to connect the real sheet (see AppsScript_Code.gs).';
+  }
+}
+
+/* ============== SL NO / DATE ============== */
+function nextSlNo(){ return entries.length ? Math.max.apply(null, entries.map(e=>Number(e.slno)||0))+1 : 1; }
+function setSlNoPreview(){ document.getElementById('slno-preview').textContent = 'SL NO ' + nextSlNo(); document.getElementById('f-date').value = todayISO(); }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+
+/* ============== MACHINE AUTOCOMPLETE ============== */
+function filterMachines(){
+  const input = document.getElementById('f-machine');
+  const listEl = document.getElementById('ac-machine');
+  const q = input.value.toLowerCase();
+  const matches = MACHINE_CODES.filter(c=>c.toLowerCase().includes(q));
+  listEl.innerHTML = matches.slice(0,10).map(c=>`<div class="ac-opt" onclick="pickMachine('${c}')">${c}</div>`).join('') || '<div class="ac-opt" style="color:var(--text-sub);">No match found</div>';
+  listEl.classList.add('show');
+}
+function pickMachine(code){
+  document.getElementById('f-machine').value = code;
+  selectedMachine = code;
+  document.getElementById('ac-machine').classList.remove('show');
+  document.getElementById('f-machine').closest('.field').classList.remove('error');
+}
+function setPriority(p){
+  currentPriority = p;
+  document.getElementById('pri-urgent').classList.toggle('active', p==='URGENT');
+  document.getElementById('pri-normal').classList.toggle('active', p==='NON URGENT');
+}
+
+/* ============== SYNC ENGINE (Google Sheets via Apps Script, else local demo storage) ============== */
+function setSync(state){
+  const pill = document.getElementById('sync-pill');
+  if(!USE_SHEETS){ pill.className='sync-pill demo'; pill.innerHTML='<i class="fa-solid fa-flask"></i> Demo mode'; return; }
+  if(state==='saving'){ pill.className='sync-pill syncing'; pill.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> Syncing'; }
+  else if(state==='error'){ pill.className='sync-pill syncing'; pill.innerHTML='<i class="fa-solid fa-triangle-exclamation"></i> Retry'; }
+  else { pill.className='sync-pill'; pill.innerHTML='<i class="fa-solid fa-circle"></i> Live'; }
+}
+function rowToEntry(row){
+  return {
+    slno: Number(row['SL NO'])||0, date: row['DATE']||'', requester: row['REQUESTER NAME']||'',
+    machine: row['MACHINE CODE']||'', material: row['MATERIAL CODE']||'', desc: row['DESCRIPTION']||'',
+    priority: row['PRIORITY']||'NON URGENT', qty: row['QTY/PALLETS']||'', scanning: row['SCANNING YES/NO']||'',
+    hu: row['HU NO']||'', issuedby: row['ISSUED BY']||'', status: row['issue /not']||'Pending'
+  };
+}
+function entryToSheetFields(entry){
+  const out = {};
+  Object.keys(FIELD_MAP).forEach(k=>{ out[FIELD_MAP[k]] = entry[k]; });
+  return out;
+}
+async function loadEntries(){
+  setSync('saving');
+  if(USE_SHEETS){
+    try{
+      const res = await fetch(SCRIPT_URL);
+      const rows = await res.json();
+      if(!Array.isArray(rows)) throw new Error((rows && rows.error) || 'unexpected response');
+      entries = rows.map(rowToEntry).sort((a,b)=>b.slno-a.slno);
+      setSync('live');
+    }catch(e){
+      setSync('error');
+    }
+  } else {
+    try{
+      const res = await window.storage.get(STORAGE_KEY, true);
+      entries = res && res.value ? JSON.parse(res.value) : [];
+    }catch(e){ entries = []; }
+    setSync('live');
+  }
+  renderDashboard(); renderOrders(); renderNotifs();
+}
+async function saveLocal(){
+  try{ await window.storage.set(STORAGE_KEY, JSON.stringify(entries), true); }catch(e){}
+}
+
+/* ============== FORM ============== */
+function resetForm(){
+  document.getElementById('f-machine').value=''; document.getElementById('f-material').value='';
+  document.getElementById('f-desc').value=''; document.getElementById('f-qty').value='';
+  selectedMachine = null; setPriority('NON URGENT');
+  document.querySelectorAll('.field').forEach(f=>f.classList.remove('error'));
+  document.getElementById('qrcode').innerHTML='';
+  setSlNoPreview();
+}
+function celebrate(){
+  if(typeof confetti !== 'function') return;
+  const colors = ['#E2231A','#0B3D91','#2B6FE0','#16A34A'];
+  confetti({particleCount:90, spread:70, startVelocity:38, origin:{y:0.65}, colors, scalar:0.9});
+  setTimeout(()=>confetti({particleCount:50, spread:100, origin:{y:0.6}, colors, scalar:0.7}), 150);
+}
+async function submitOrder(e){
+  e.preventDefault();
+  let valid = true;
+  const reqField = document.getElementById('f-requester').closest('.field');
+  const mcField = document.getElementById('f-machine').closest('.field');
+  const matField = document.getElementById('f-material').closest('.field');
+  const descField = document.getElementById('f-desc').closest('.field');
+  const qtyField = document.getElementById('f-qty').closest('.field');
+  const requester = document.getElementById('f-requester').value.trim();
+  const material = document.getElementById('f-material').value.trim();
+  const desc = document.getElementById('f-desc').value.trim();
+  const qty = parseInt(document.getElementById('f-qty').value);
+
+  if(!requester){ reqField.classList.add('error'); valid=false; } else reqField.classList.remove('error');
+  if(!selectedMachine || document.getElementById('f-machine').value !== selectedMachine){ mcField.classList.add('error'); valid=false; } else mcField.classList.remove('error');
+  if(!material){ matField.classList.add('error'); valid=false; } else matField.classList.remove('error');
+  if(!desc){ descField.classList.add('error'); valid=false; } else descField.classList.remove('error');
+  if(!qty || qty<=0){ qtyField.classList.add('error'); valid=false; } else qtyField.classList.remove('error');
+
+  if(!valid){ showToast('Please fix the highlighted fields', 'err'); return; }
+
+  let entry = {
+    slno: nextSlNo(), date: todayISO(), requester, machine: selectedMachine, material, desc,
+    priority: currentPriority, qty, scanning:'', hu:'', issuedby:'', status:'Pending'
+  };
+
+  if(USE_SHEETS){
+    try{
+      const res = await fetch(SCRIPT_URL, { method:'POST', body: JSON.stringify({ action:'add', entry: entryToSheetFields(entry) }) });
+      const result = await res.json();
+      if(result && result.success){
+        entry.slno = result.slno;
+      } else {
+        showToast('Sheet did not save this order: ' + (result && result.error ? result.error : 'unknown error'), 'err');
+        return; // stop here — do NOT show success if the sheet save failed
+      }
+    }catch(err){
+      showToast('Could not reach Google Sheet — check SCRIPT_URL / internet connection', 'err');
+      return; // stop here — do NOT show success if the sheet save failed
+    }
+  }
+  entries.unshift(entry);
+  if(!USE_SHEETS) await saveLocal();
+
+  document.getElementById('qrcode').innerHTML='';
+  new QRCode(document.getElementById('qrcode'), {
+    text: `SL:${entry.slno}|Material:${entry.material}|Machine:${entry.machine}|Qty:${entry.qty}|Priority:${entry.priority}`,
+    width:150, height:150, colorDark:'#0B3D91', colorLight:'#ffffff'
+  });
+
+  document.getElementById('success-detail').textContent = `SL No ${entry.slno} saved — warehouse team can see it now.`;
+  document.getElementById('success-overlay').classList.add('show');
+  celebrate();
+  showToast(`Request SL No ${entry.slno} submitted`, 'ok');
+  renderOrders(); renderDashboard(); renderNotifs();
+}
+function closeSuccess(){ document.getElementById('success-overlay').classList.remove('show'); resetForm(); }
+function showToast(msg, type){
+  const wrap = document.getElementById('toast-wrap');
+  const t = document.createElement('div'); t.className='toast'+(type==='err'?' err':'');
+  t.innerHTML = `<i class="fa-solid ${type==='err'?'fa-circle-exclamation':'fa-circle-check'}"></i><div><b>${type==='err'?'Action needed':'Success'}</b><span>${msg}</span></div>`;
+  wrap.appendChild(t); setTimeout(()=>t.remove(), 4000);
+}
+
+/* ============== DASHBOARD ============== */
+let charts = {};
+function renderDashboard(){
+  const today = todayISO();
+  const todays = entries.filter(e=>e.date===today);
+  const pending = entries.filter(e=>e.status==='Pending');
+  const issued = entries.filter(e=>e.status==='ISSUED');
+  const batchRestricted = entries.filter(e=>e.status==='BATCH RESTRICTED');
+  const stockNotAvailable = entries.filter(e=>e.status==='STOCK NOT AVAILABLE');
+  const stats = [
+    {lbl:'Total Requests', val:entries.length, ico:'fa-boxes-stacked', color:'var(--navy)', bg:'rgba(11,61,145,0.12)', trend:'live', cls:'up'},
+    {lbl:'Pending', val:pending.length, ico:'fa-hourglass-half', color:'var(--amber)', bg:'rgba(217,119,6,0.12)', trend:'needs action', cls:'warn'},
+    {lbl:'Issued', val:issued.length, ico:'fa-circle-check', color:'var(--success)', bg:'rgba(22,163,74,0.12)', trend:'completed', cls:'up'},
+    {lbl:'Batch Restricted', val:batchRestricted.length, ico:'fa-ban', color:'var(--red)', bg:'rgba(226,35,26,0.12)', trend:'blocked', cls:'warn'},
+    {lbl:'Stock Not Available', val:stockNotAvailable.length, ico:'fa-triangle-exclamation', color:'var(--text-sub)', bg:'rgba(91,107,140,0.14)', trend:'shortage', cls:'warn'},
+    {lbl:"Today's Requests", val:todays.length, ico:'fa-calendar-day', color:'var(--red)', bg:'rgba(226,35,26,0.12)', trend:'today', cls:'up'},
+  ];
+  document.getElementById('stat-grid').innerHTML = stats.map((s,i)=>`
+    <div class="stat-card" style="animation-delay:${i*0.06}s">
+      <div class="stat-top"><div class="stat-ico" style="background:${s.bg}; color:${s.color}"><i class="fa-solid ${s.ico}"></i></div><span class="stat-trend ${s.cls}">${s.trend}</span></div>
+      <div class="stat-val">${s.val}</div><div class="stat-lbl">${s.lbl}</div>
+    </div>`).join('') + (!entries.length ? `<div style="grid-column:1/-1; text-align:center; padding:10px; font-size:12px; color:var(--text-sub);">No requests yet — submit one from "New Request" to see live data here.</div>` : '');
+  drawCharts();
+}
+function drawCharts(){
+  const isDark = document.body.classList.contains('dark');
+  const gridColor = isDark? 'rgba(255,255,255,0.08)':'rgba(15,27,51,0.06)';
+  const textColor = isDark? '#a4b0cc':'#5b6b8c';
+  Chart.defaults.color = textColor; Chart.defaults.font.family="Inter";
+
+  const days=[]; const counts=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const iso = d.toISOString().slice(0,10);
+    days.push(d.toLocaleDateString('en-IN',{weekday:'short'}));
+    counts.push(entries.filter(e=>e.date===iso).length);
+  }
+  if(charts.trend) charts.trend.destroy();
+  charts.trend = new Chart(document.getElementById('chartTrend'), {type:'line',
+    data:{labels:days, datasets:[{label:'Requests', data:counts, borderColor:'#E2231A', backgroundColor:'rgba(226,35,26,0.12)', tension:.4, fill:true, pointBackgroundColor:'#0B3D91', pointRadius:4, borderWidth:2.5}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{grid:{display:false}}, y:{grid:{color:gridColor}, beginAtZero:true, ticks:{precision:0}}}}});
+
+  const priCounts = [entries.filter(e=>e.priority==='URGENT').length, entries.filter(e=>e.priority==='NON URGENT').length];
+  if(charts.shift) charts.shift.destroy();
+  charts.shift = new Chart(document.getElementById('chartShift'), {type:'doughnut',
+    data:{labels:['Urgent','Non urgent'], datasets:[{data:priCounts, backgroundColor:['#E2231A','#2B6FE0'], borderWidth:0}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom', labels:{boxWidth:10, padding:14, font:{size:11}}}}}});
+
+  const mcCounts = MACHINE_CODES.map(m=>entries.filter(e=>e.machine===m).length);
+  if(charts.machine) charts.machine.destroy();
+  charts.machine = new Chart(document.getElementById('chartMachine'), {type:'bar',
+    data:{labels:MACHINE_CODES, datasets:[{label:'Requests', data:mcCounts, backgroundColor:'#2B6FE0', borderRadius:6, maxBarThickness:22}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{grid:{display:false}, ticks:{font:{size:9}}}, y:{grid:{color:gridColor}, beginAtZero:true, ticks:{precision:0}}}}});
+
+  if(charts.status) charts.status.destroy();
+  charts.status = new Chart(document.getElementById('chartStatus'), {type:'polarArea',
+    data:{labels:['Pending','Issued','Batch Restricted','Stock Not Available'], datasets:[{data:[entries.filter(e=>e.status==='Pending').length, entries.filter(e=>e.status==='ISSUED').length, entries.filter(e=>e.status==='BATCH RESTRICTED').length, entries.filter(e=>e.status==='STOCK NOT AVAILABLE').length], backgroundColor:['rgba(217,119,6,0.75)','rgba(22,163,74,0.75)','rgba(226,35,26,0.75)','rgba(91,107,140,0.75)']}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom', labels:{boxWidth:10, font:{size:11}}}}}});
+}
+
+/* ============== WAREHOUSE REGISTER TABLE ============== */
+function populateMachineFilter(){
+  const sel = document.getElementById('filt-machine');
+  MACHINE_CODES.forEach(m=>{ const o=document.createElement('option'); o.value=m; o.textContent=m; sel.appendChild(o); });
+}
+function clearFilters(){
+  document.getElementById('filt-status').value=''; document.getElementById('filt-priority').value='';
+  document.getElementById('filt-machine').value=''; document.getElementById('filt-date').value='';
+  renderOrders();
+}
+function renderOrders(){
+  const status=document.getElementById('filt-status').value;
+  const priority=document.getElementById('filt-priority').value;
+  const machine=document.getElementById('filt-machine').value;
+  const date=document.getElementById('filt-date').value;
+  let list = entries.filter(e=>{
+    if(status && e.status!==status) return false;
+    if(priority && e.priority!==priority) return false;
+    if(machine && e.machine!==machine) return false;
+    if(date && e.date!==date) return false;
+    return true;
+  });
+  const editable = document.getElementById('wh-mode-toggle').checked;
+  document.getElementById('orders-tbody').innerHTML = list.map(e=>`
+    <tr>
+      <td class="mono" style="font-weight:700; color:var(--navy);">${e.slno}</td>
+      <td>${e.date}</td>
+      <td>${e.requester}</td>
+      <td class="mono">${e.machine}</td>
+      <td class="mono">${e.material}</td>
+      <td>${e.desc}</td>
+      <td><span class="pri-tag ${e.priority==='URGENT'?'urg':'norm'}">${e.priority}</span></td>
+      <td>${e.qty}</td>
+      <td>${editable ? `<select class="mini-select" onchange="handleScanSelect(${e.slno}, this)">
+            <option value="" ${e.scanning===''?'selected':''}>-</option>
+            <option value="Yes" ${e.scanning==='Yes'?'selected':''}>Yes</option>
+            <option value="No" ${e.scanning==='No'?'selected':''}>No</option></select>` : `<span class="readonly-cell">${e.scanning||'-'}</span>`}</td>
+      <td>${editable ? `<input class="mini-input mono" value="${e.hu}" placeholder="HU no" onchange="updateField(${e.slno},'hu',this.value)">` : `<span class="readonly-cell mono">${e.hu||'-'}</span>`}</td>
+      <td>${editable ? `<input class="mini-input" value="${e.issuedby}" placeholder="Name" onchange="updateField(${e.slno},'issuedby',this.value)">` : `<span class="readonly-cell">${e.issuedby||'-'}</span>`}</td>
+      <td>${editable ? `<select class="mini-select" style="width:135px;" onchange="updateField(${e.slno},'status',this.value)">
+            <option value="Pending" ${e.status==='Pending'?'selected':''}>Pending</option>
+            <option value="BATCH RESTRICTED" ${e.status==='BATCH RESTRICTED'?'selected':''}>Batch Restricted</option>
+            <option value="STOCK NOT AVAILABLE" ${e.status==='STOCK NOT AVAILABLE'?'selected':''}>Stock Not Available</option>
+            <option value="ISSUED" ${e.status==='ISSUED'?'selected':''}>Issued</option></select>` : `<span class="status-pill status-${statusClass(e.status)}">${e.status}</span>`}</td>
+      <td><button class="mini-btn" title="Print Slip" onclick="printSlip(${e.slno})"><i class="fa-solid fa-print"></i></button></td>
+    </tr>`).join('') || `<tr><td colspan="13" style="text-align:center; padding:30px; color:var(--text-sub);">No requests match these filters</td></tr>`;
+}
+function statusClass(status){
+  return String(status||'pending').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'') || 'pending';
+}
+
+/* ============== QR / BARCODE SCANNING (Scanning column) ============== */
+let html5QrCode = null;
+let scanTargetSlno = null;
+let scanTargetSelect = null;
+
+function handleScanSelect(slno, selectEl){
+  const val = selectEl.value;
+  if(val === 'Yes'){
+    openScanModal(slno, selectEl);
+  } else {
+    updateField(slno, 'scanning', val);
+  }
+}
+
+function openScanModal(slno, selectEl){
+  scanTargetSlno = slno;
+  scanTargetSelect = selectEl;
+  const statusEl = document.getElementById('scan-status');
+  statusEl.textContent = 'Starting camera...';
+  document.getElementById('scan-overlay').classList.add('show');
+
+  if(typeof Html5Qrcode === 'undefined'){
+    statusEl.textContent = 'Scanner library failed to load.';
+    return;
+  }
+  html5QrCode = new Html5Qrcode('qr-reader');
+  const config = { fps: 12, qrbox: { width: 240, height: 240 } };
+
+  Html5Qrcode.getCameras().then(cameras=>{
+    if(!cameras || !cameras.length) throw new Error('no-camera');
+    const back = cameras.find(c=>/back|rear|environment/i.test(c.label));
+    const camId = back ? back.id : cameras[0].id;
+    return html5QrCode.start(camId, config, onScanSuccess, ()=>{});
+  }).catch(()=>{
+    // Fallback to generic environment-facing camera request (common on mobile)
+    html5QrCode.start({ facingMode: 'environment' }, config, onScanSuccess, ()=>{})
+      .then(()=>{ statusEl.textContent = 'Point the camera at the HU barcode / QR label...'; })
+      .catch(()=>{
+        statusEl.textContent = 'Camera not available — enter HU No manually.';
+        showToast('Could not access the camera', 'err');
+      });
+  }).then(()=>{
+    if(html5QrCode.isScanning) statusEl.textContent = 'Point the camera at the HU barcode / QR label...';
+  });
+}
+
+function onScanSuccess(decodedText){
+  const statusEl = document.getElementById('scan-status');
+  if(statusEl) statusEl.textContent = `Scanned: ${decodedText}`;
+  playBeep();
+  stopScanner().then(()=>{
+    document.getElementById('scan-overlay').classList.remove('show');
+    applyScanResult(scanTargetSlno, decodedText);
+  });
+}
+
+function stopScanner(){
+  if(html5QrCode && html5QrCode.isScanning){
+    return html5QrCode.stop().then(()=>html5QrCode.clear()).catch(()=>{});
+  }
+  if(html5QrCode){ try{ html5QrCode.clear(); }catch(e){} }
+  return Promise.resolve();
+}
+
+function closeScanModal(reverted){
+  stopScanner().then(()=>{
+    document.getElementById('scan-overlay').classList.remove('show');
+    if(reverted && scanTargetSelect){ scanTargetSelect.value = ''; }
+    scanTargetSlno = null; scanTargetSelect = null;
+  });
+}
+
+function playBeep(){
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = 1200;
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.28);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 0.3);
+  }catch(e){}
+}
+
+async function applyScanResult(slno, huCode){
+  const e = entries.find(x=>x.slno===slno);
+  if(!e) return;
+  e.scanning = 'Yes';
+  e.hu = huCode;
+  if(e.hu && e.issuedby && e.status==='Pending') e.status = 'ISSUED';
+
+  if(USE_SHEETS){
+    const fields = {};
+    fields[FIELD_MAP.scanning] = e.scanning;
+    fields[FIELD_MAP.hu] = e.hu;
+    fields[FIELD_MAP.status] = e.status;
+    try{
+      await fetch(SCRIPT_URL, { method:'POST', body: JSON.stringify({ action:'update', slno, fields }) });
+    }catch(err){ showToast('Could not sync to Google Sheet', 'err'); }
+  } else {
+    await saveLocal();
+  }
+  renderOrders(); renderDashboard(); renderNotifs();
+  showToast(`SL No ${slno} scanned — HU ${huCode} captured`, 'ok');
+}
+
+async function updateField(slno, field, value){
+  const e = entries.find(x=>x.slno===slno);
+  if(!e) return;
+  e[field] = value;
+  if(field==='hu' || field==='issuedby'){ if(e.hu && e.issuedby && e.status==='Pending') e.status='ISSUED'; }
+
+  if(USE_SHEETS){
+    const fields = {};
+    fields[FIELD_MAP[field]] = value;
+    if(field!=='status') fields[FIELD_MAP.status] = e.status;
+    try{
+      await fetch(SCRIPT_URL, { method:'POST', body: JSON.stringify({ action:'update', slno, fields }) });
+    }catch(err){ showToast('Could not sync to Google Sheet', 'err'); }
+  } else {
+    await saveLocal();
+  }
+  renderOrders(); renderDashboard(); renderNotifs();
+  showToast(`SL No ${slno} updated`, 'ok');
+}
+function globalSearch(q){
+  q=q.toLowerCase();
+  switchView('orders');
+  if(!q){ renderOrders(); return; }
+  const list = entries.filter(e=>String(e.slno).includes(q)||e.material.toLowerCase().includes(q)||e.machine.toLowerCase().includes(q)||e.requester.toLowerCase().includes(q));
+  document.getElementById('orders-tbody').innerHTML = list.map(e=>`
+    <tr><td class="mono" style="font-weight:700; color:var(--navy);">${e.slno}</td><td>${e.date}</td><td>${e.requester}</td>
+    <td class="mono">${e.machine}</td><td class="mono">${e.material}</td><td>${e.desc}</td><td>${e.priority}</td><td>${e.qty}</td>
+    <td>${e.scanning||'-'}</td><td>${e.hu||'-'}</td><td>${e.issuedby||'-'}</td>
+    <td><span class="status-pill status-${statusClass(e.status)}">${e.status}</span></td><td>-</td></tr>`).join('') || `<tr><td colspan="13" style="text-align:center;padding:30px;color:var(--text-sub)">No matches for "${q}"</td></tr>`;
+}
+
+/* ============== PRINT SLIP ============== */
+function printSlip(slno){
+  const e = entries.find(x=>x.slno===slno);
+  document.getElementById('print-slip').innerHTML = `
+    <div style="font-family:Poppins,sans-serif; max-width:480px; margin:0 auto; border:2px solid #0B3D91; border-radius:12px; padding:24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px dashed #999; padding-bottom:14px; margin-bottom:14px;">
+        <div><b style="font-size:18px;">Material Issue Slip</b><br><span style="font-size:11px; color:#666;">Colgate-Palmolive (India) Ltd, Sricity</span></div>
+        <div style="font-family:monospace; font-weight:700;">SL NO ${e.slno}</div>
+      </div>
+      <table style="width:100%; font-size:13px; border-collapse:collapse;">
+        <tr><td style="padding:6px 0; color:#666;">Date</td><td style="text-align:right; font-weight:600;">${e.date}</td></tr>
+        <tr><td style="padding:6px 0; color:#666;">Requester</td><td style="text-align:right; font-weight:600;">${e.requester}</td></tr>
+        <tr><td style="padding:6px 0; color:#666;">Machine Code</td><td style="text-align:right; font-weight:600;">${e.machine}</td></tr>
+        <tr><td style="padding:6px 0; color:#666;">Material Code</td><td style="text-align:right; font-weight:600;">${e.material}</td></tr>
+        <tr><td style="padding:6px 0; color:#666;">Description</td><td style="text-align:right; font-weight:600;">${e.desc}</td></tr>
+        <tr><td style="padding:6px 0; color:#666;">Priority</td><td style="text-align:right; font-weight:600;">${e.priority}</td></tr>
+        <tr><td style="padding:6px 0; color:#666;">Qty / Pallets</td><td style="text-align:right; font-weight:600;">${e.qty}</td></tr>
+        <tr><td style="padding:6px 0; color:#666;">Status</td><td style="text-align:right; font-weight:600;">${e.status}</td></tr>
+      </table>
+      <div style="margin-top:16px; text-align:center; font-size:10px; color:#999;">Generated by Material Issue Slip Portal — for internal plant use only</div>
+    </div>`;
+  window.print();
+}
+
+/* ============== NOTIFICATIONS ============== */
+function renderNotifs(){
+  const recent = entries.slice(0,5);
+  document.getElementById('notif-list').innerHTML = recent.map(e=>`
+    <div class="notif-item"><div class="ni-ico"><i class="fa-solid fa-file-circle-check"></i></div>
+    <div><div class="ni-t">SL No ${e.slno} — ${e.material}</div><div class="ni-s">${e.machine} &middot; Qty ${e.qty} &middot; ${e.status}</div></div></div>`).join('') || `<div style="padding:14px; font-size:12px; color:var(--text-sub); text-align:center;">No activity yet</div>`;
+}
+
+/* ============== EXPORTS (matches plant's original slip format) ============== */
+function buildWorkbook(list){
+  const header1 = ['MATERIAL ISSUE SLIP','','','','','','','','','','',''];
+  const header2 = ['','','SHOPFLOOR','','','','','','WAREHOUSE','','',''];
+  const header3 = ['SL NO','DATE','REQUESTER NAME','MACHINE CODE','MATERIAL CODE','DESCRIPTION','PRIORITY','QTY/PALLETS','SCANNING YES/NO','HU NO','ISSUED BY','issue /not'];
+  const rows = list.map(e=>[e.slno,e.date,e.requester,e.machine,e.material,e.desc,e.priority,e.qty,e.scanning,e.hu,e.issuedby,e.status]);
+  const ws = XLSX.utils.aoa_to_sheet([header1,header2,header3,...rows]);
+  ws['!cols'] = [{wch:6},{wch:11},{wch:18},{wch:14},{wch:14},{wch:24},{wch:11},{wch:12},{wch:15},{wch:12},{wch:14},{wch:11}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'SLIP');
+  return wb;
+}
+function exportExcel(){
+  XLSX.writeFile(buildWorkbook(entries), `MATERIAL_ISSUE_SLIP_${todayISO()}.xlsx`);
+  showToast('Excel file exported successfully', 'ok');
+}
+function exportDailyReport(){
+  const list = entries.filter(e=>e.date===todayISO());
+  XLSX.writeFile(buildWorkbook(list), `Daily_Report_${todayISO()}.xlsx`);
+  showToast('Daily report downloaded', 'ok');
+}
+function exportWeeklyReport(){
+  const weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate()-7);
+  const list = entries.filter(e=>new Date(e.date) >= weekAgo);
+  XLSX.writeFile(buildWorkbook(list), `Weekly_Report_${todayISO()}.xlsx`);
+  showToast('Weekly report downloaded', 'ok');
+}
+function renderReportSummary(){
+  const weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate()-7);
+  document.getElementById('report-summary').innerHTML = `
+    <div>Total requests on file: <b>${entries.length}</b></div>
+    <div>Requests today: <b>${entries.filter(e=>e.date===todayISO()).length}</b></div>
+    <div>Requests in last 7 days: <b>${entries.filter(e=>new Date(e.date)>=weekAgo).length}</b></div>
+    <div>Pending: <b>${entries.filter(e=>e.status==='Pending').length}</b></div>
+    <div>Batch Restricted: <b>${entries.filter(e=>e.status==='BATCH RESTRICTED').length}</b></div>
+    <div>Stock Not Available: <b>${entries.filter(e=>e.status==='STOCK NOT AVAILABLE').length}</b></div>
+    <div>Issued: <b>${entries.filter(e=>e.status==='ISSUED').length}</b></div>`;
+}
+</script>
+</body>
+</html>
